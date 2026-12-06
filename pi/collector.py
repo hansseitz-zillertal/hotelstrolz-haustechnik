@@ -76,6 +76,7 @@ CONSUMERS_3EM = {                     # Shelly 3EM / Pro 3EM (EM.GetStatus)
 CONSUMERS_PM = {                      # Shelly PM Mini Gen3 (pm1:0, nur Messung, kein Relais)
     "stiegenheizung_gartenhaus": "192.168.40.142",  # 05.11.: WLAN im Keller-Schaltschrank per AP gefixt
     "skischuhtrockner_villa": "192.168.40.94",      # 06.12.: AP gefixt, Schaltung bereits ueber LOGO .50
+    "stiegenheizung_villa": "192.168.40.176",       # 06.12.: AP gefixt, Schaltung bereits ueber LOGO .50
 }
 CONSUMERS_PLUG = {                    # Shelly Plug S Gen3 (Switch.GetStatus)
     "eismaschine": "192.168.40.36",
