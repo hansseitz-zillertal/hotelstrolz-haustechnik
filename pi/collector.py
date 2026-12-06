@@ -248,30 +248,40 @@ BRENNER_WATCH = {
     "gartenhaus": "kessel",
 }
 BRENNER_WATCH_MIN_ON_S = 35 * 60     # Fensterlaenge: so lange Dauerlauf, bevor bewertet wird
-                                     # (06.12.: 20 -> 35 Min., da bei hohem Waermebedarf der Anstieg
-                                     # ungleichmaessig ist (Plateau + Nachzieher) und das kurze Fenster
-                                     # faelschlich auslöste, Gartenhaus)
 BRENNER_WATCH_MIN_RISE = 0.5         # muss im Fenster mind. so viel gestiegen sein (degC)
-_brenner_watch_state = {}            # meas -> {"on_since": ts, "temp0": float, "stoerung": 0}
+_brenner_watch_state = {}            # meas -> {"on_since": ts, "temp0": float, "temp_max": float, "stoerung": 0}
 
 
 def check_brenner_stoerung(meas, kessel_temp, brenner_on):
-    st = _brenner_watch_state.setdefault(meas, {"on_since": None, "temp0": None, "stoerung": 0})
+    """06.12.: Kesseltemperatur schwankt normal zyklisch (Brenner heizt bis
+    Sollwert, kuehlt waehrend Waermeabnahme wieder ab, ~17-Min-Zyklus Villa/
+    Gartenhaus). Ein reiner Start-vs-Endwert-Vergleich faellt dabei je nach
+    Zyklusphase im Fenster faelschlich auf "kein Anstieg", obwohl der Kessel
+    einwandfrei arbeitet. Daher: hoechster im Fenster erreichter Wert minus
+    Startwert, statt Endwert minus Startwert -> erkennt den normalen Anstieg
+    unabhaengig davon, wo das Fenster zufaellig endet."""
+    st = _brenner_watch_state.setdefault(
+        meas, {"on_since": None, "temp0": None, "temp_max": None, "stoerung": 0})
     now = time.time()
     if not brenner_on:
         st["on_since"] = None
         st["temp0"] = None
+        st["temp_max"] = None
         st["stoerung"] = 0
         return 0
+    if kessel_temp is not None:
+        st["temp_max"] = kessel_temp if st["temp_max"] is None else max(st["temp_max"], kessel_temp)
     if st["on_since"] is None:
         st["on_since"] = now
         st["temp0"] = kessel_temp
+        st["temp_max"] = kessel_temp
         return st["stoerung"]
     if now - st["on_since"] >= BRENNER_WATCH_MIN_ON_S:
-        if kessel_temp is not None and st["temp0"] is not None:
-            st["stoerung"] = 0 if (kessel_temp - st["temp0"]) >= BRENNER_WATCH_MIN_RISE else 1
+        if st["temp_max"] is not None and st["temp0"] is not None:
+            st["stoerung"] = 0 if (st["temp_max"] - st["temp0"]) >= BRENNER_WATCH_MIN_RISE else 1
         st["on_since"] = now          # rollierendes Fenster: neu baselinen
         st["temp0"] = kessel_temp
+        st["temp_max"] = kessel_temp
     return st["stoerung"]
 
 
