@@ -247,7 +247,10 @@ BRENNER_WATCH = {
     "villa": "kessel",
     "gartenhaus": "kessel",
 }
-BRENNER_WATCH_MIN_ON_S = 20 * 60     # Fensterlaenge: so lange Dauerlauf, bevor bewertet wird
+BRENNER_WATCH_MIN_ON_S = 35 * 60     # Fensterlaenge: so lange Dauerlauf, bevor bewertet wird
+                                     # (06.12.: 20 -> 35 Min., da bei hohem Waermebedarf der Anstieg
+                                     # ungleichmaessig ist (Plateau + Nachzieher) und das kurze Fenster
+                                     # faelschlich auslöste, Gartenhaus)
 BRENNER_WATCH_MIN_RISE = 0.5         # muss im Fenster mind. so viel gestiegen sein (degC)
 _brenner_watch_state = {}            # meas -> {"on_since": ts, "temp0": float, "stoerung": 0}
 
